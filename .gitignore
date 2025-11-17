@@ -1,0 +1,12 @@
+target/
+.idea/
+*.iml
+*.log
+.classpath
+.project
+/.settings
+*.class
+*.jar
+*.war
+node_modules/
+*.db
