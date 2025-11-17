@@ -1,35 +1,64 @@
-# Student Project Submission - Simple JavaFX + MySQL App
+# Student Project Submission
 
-This is a small student project submission tracker implemented using basic Java concepts, JavaFX for the UI, and MySQL for persistence. It is intentionally simple so a beginner who completed a 12-week Java course can understand it.
+Simple Java desktop app that tracks student project submissions.
 
-Files:
-- `pom.xml` - Maven project file with JavaFX and MySQL connector dependencies
-- `src/main/java/app/` - Java sources (`MainApp`, `Student`, `StudentDAO`, `DBUtil`)
-- `student_submissions.sql` - SQL script for MySQL Workbench (create database, table, sample rows)
+What is included
+- `pom.xml` — project build file (Maven)
+- `src/main/java/app/` — source code (`MainApp`, `StudentDAO`, `Student`, `DBUtil`)
+- `student_submissions.sql` — SQL script to create DB and sample data (optional)
 
-Quick setup
-1. Install Java 17+ and Maven.
-2. Install MySQL server and MySQL Workbench.
-3. Open `student_submissions.sql` in Workbench and run it to create the database and table.
-4. Edit `src/main/java/app/DBUtil.java` and update `USER` and `PASSWORD` constants to match your MySQL credentials.
-5. From project folder run:
+Quick start
+1. Install Java 17+ and MySQL server.
+2. (Optional) Run `student_submissions.sql` in MySQL Workbench to create the DB and table.
+3. Set database credentials as environment variables:
+
+```bash
+export DB_USER=root
+export DB_PASSWORD=your_local_password
+```
+
+4. Run the app with Maven:
+
+```bash
+cd Java_mini_project
+mvn javafx:run
+```
 
 ```bash
 mvn javafx:run
 ```
 
-Notes
-- The UI is kept intentionally simple: enter student name, project title, pick a date, then click "Add Submission".
-- Select a row in the table and click "Mark Reviewed" to update the status, or "Delete" to remove it.
-- If you get JDBC connection errors, verify the DB was created and `DBUtil` credentials match your MySQL server.
+How the app works (short)
+- Students can submit a project via the Student tab.
+- Teachers can view submissions, change the status (Submitted / Reviewed), delete entries, and refresh the list.
 
-If you want to push this to GitHub:
+Security note
+- Do not commit real database passwords to public repositories. This project reads DB credentials from environment variables.
+
+Viewing the database and tables in MySQL Workbench
+1. Open MySQL Workbench.
+2. On the home screen, under "MySQL Connections", double-click the connection you use for your server (or create one if you don't have it).
+3. In the left sidebar (the "Navigator"), expand the connection and expand the `Schemas` section.
+4. Look for the schema named `student_submissions_db`. Click it to expand its objects.
+5. Under `Tables` you will see `submissions`. Right-click it and choose "Select Rows - Limit 1000" to view the rows.
+
+If you don't see your schema, ensure you ran `student_submissions.sql` and that `DBUtil` has the correct server credentials. You can also run this query in Workbench to list databases:
+
+```sql
+SHOW DATABASES;
+```
+
+And to see tables in the database:
+
+```sql
+USE student_submissions_db;
+SHOW TABLES;
+SELECT * FROM submissions LIMIT 100;
+```
+
+If you want to push this project to GitHub, add a remote and push (replace with your repo URL):
+
 ```bash
-cd Java_mini_project
-git init
-git add .
-git commit -m "Initial: student submissions JavaFX + MySQL"
-# create a repo on GitHub and then:
 git remote add origin git@github.com:YOUR_USERNAME/YOUR_REPO.git
 git branch -M main
 git push -u origin main
