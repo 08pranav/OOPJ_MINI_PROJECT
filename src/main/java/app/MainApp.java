@@ -25,7 +25,21 @@ public class MainApp extends Application {
         stage.setTitle("Student Project Submissions");
 
         // Ensure DB exists before creating DAO
+        System.out.println("=== Starting Student Submissions Application ===");
         DBUtil.initializeDatabase();
+        
+        // Test database connection
+        if (!DBUtil.testConnection()) {
+            showAlert("Database Error", "Cannot connect to database. Please check:\n" +
+                "1. MySQL is running\n" +
+                "2. Database credentials are correct\n" +
+                "3. Database exists: student_submissions_db\n\n" +
+                "Current user: " + DBUtil.USER + "\n" +
+                "Check console for details.");
+        } else {
+            System.out.println("Database connection verified!");
+        }
+        
         dao = new StudentDAO();
 
         BorderPane root = new BorderPane();

@@ -37,13 +37,23 @@ public class StudentDAO {
             ps.setString(2, s.getProjectTitle());
             ps.setString(3, s.getSubmissionDate());
             ps.setString(4, s.getStatus());
+            System.out.println("Executing insert: name=" + s.getName() + ", title=" + s.getProjectTitle());
             int affected = ps.executeUpdate();
-            if (affected == 0) return false;
+            System.out.println("Rows affected: " + affected);
+            if (affected == 0) {
+                System.err.println("No rows inserted!");
+                return false;
+            }
             try (ResultSet gk = ps.getGeneratedKeys()) {
-                if (gk.next()) s.setId(gk.getInt(1));
+                if (gk.next()) {
+                    int generatedId = gk.getInt(1);
+                    s.setId(generatedId);
+                    System.out.println("Generated ID: " + generatedId);
+                }
             }
             return true;
         } catch (SQLException e) {
+            System.err.println("Failed to add student: " + e.getMessage());
             e.printStackTrace();
             return false;
         }

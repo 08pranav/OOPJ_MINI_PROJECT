@@ -17,16 +17,42 @@ public class DBUtil {
     public static String PASSWORD;
 
     static {
+        // Load MySQL JDBC driver explicitly
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            System.out.println("MySQL JDBC Driver loaded successfully");
+        } catch (ClassNotFoundException e) {
+            System.err.println("MySQL JDBC Driver not found!");
+            e.printStackTrace();
+        }
+        
         String u = System.getenv("DB_USER");
         String p = System.getenv("DB_PASSWORD");
         USER = (u != null && !u.isEmpty()) ? u : "root";
-        PASSWORD = (p != null && !p.isEmpty()) ? p : "password"; // default placeholder
+        PASSWORD = (p != null && !p.isEmpty()) ? p : ""; // empty default for local MySQL
+        
+        System.out.println("Database Configuration:");
+        System.out.println("Host: " + HOST);
+        System.out.println("Port: " + PORT);
+        System.out.println("Database: " + DATABASE);
+        System.out.println("User: " + USER);
     }
 
     public static Connection getConnection() throws SQLException {
         String url = String.format("jdbc:mysql://%s:%d/%s?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
                 HOST, PORT, DATABASE);
-        return DriverManager.getConnection(url, USER, PASSWORD);
+        try {
+            System.out.println("Attempting to connect to: " + url);
+            Connection conn = DriverManager.getConnection(url, USER, PASSWORD);
+            System.out.println("Connection successful!");
+            return conn;
+        } catch (SQLException e) {
+            System.err.println("Failed to connect to database!");
+            System.err.println("URL: " + url);
+            System.err.println("User: " + USER);
+            System.err.println("Error: " + e.getMessage());
+            throw e;
+        }
     }
 
     /**
@@ -46,14 +72,33 @@ public class DBUtil {
                 "status VARCHAR(50) NOT NULL DEFAULT 'Submitted'" +
                 ");";
 
+        System.out.println("Initializing database...");
         try (Connection conn = DriverManager.getConnection(url, USER, PASSWORD);
              java.sql.Statement stmt = conn.createStatement()) {
+            System.out.println("Creating database if not exists...");
             stmt.execute(createDb);
+            System.out.println("Using database: " + DATABASE);
             stmt.execute(useDb);
+            System.out.println("Creating submissions table if not exists...");
             stmt.execute(createTable);
+            System.out.println("Database initialized successfully!");
         } catch (SQLException e) {
             System.err.println("Failed to initialize database: " + e.getMessage());
+            System.err.println("URL: " + url);
+            System.err.println("User: " + USER);
             e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Test database connection
+     */
+    public static boolean testConnection() {
+        try (Connection conn = getConnection()) {
+            return conn != null && !conn.isClosed();
+        } catch (SQLException e) {
+            System.err.println("Connection test failed: " + e.getMessage());
+            return false;
         }
     }
 }
